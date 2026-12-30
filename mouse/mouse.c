@@ -1,14 +1,15 @@
 /* Mouse and arrow keys for the Muppet Monster Adventure port (v0.1), which reads the keyboard only.
    This DLL takes the place of SDL2.dll and passes everything on to the untouched SDL2real.dll. */
 #include <windows.h>
+#include <mmsystem.h>
 #define EXE_STAMP 0x6AE53480U /* port v0.1 */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 #define IMP(r, n, a) __declspec(dllimport) r n a
 IMP(const u8 *, real_GetKeyboardState, (int *)); IMP(int, real_PollEvent, (void *));
 IMP(u32, SDL_GetRelativeMouseState, (int *, int *)); IMP(int, SDL_SetRelativeMouseMode, (int));
 IMP(void *, SDL_GetKeyboardFocus, (void)); IMP(u32, SDL_GetWindowFlags, (void *)); IMP(u32, SDL_GetTicks, (void));
-enum { A = 4, C_ = 6, D = 7, E = 8, F = 9, G = 10, R = 21, S = 22, V = 25, W = 26, X = 27, ESC = 41, SPACE = 44, F1 = 58,
-       RIGHT = 79, LEFT = 80, DOWN = 81, UP = 82 };
+enum { A = 4, C_ = 6, D = 7, E = 8, F = 9, G = 10, R = 21, S = 22, V = 25, W = 26, X = 27, K = 14, Q = 20, ESC = 41, SPACE = 44, F1 = 58,
+       RIGHT = 79, LEFT = 80, LSHIFT = 225, RSHIFT = 229, DOWN = 81, UP = 82 };
 /* The memory of the game (2 MB), or 0. g_ram, the pointer to it, sits at a fixed place in v0.1 of the port;
    a piece of the game's own code proves that it is the right one. */
 static const u8 *ram(void) {
@@ -28,7 +29,7 @@ static int doing(void) {
     if (m[0xB7BF1] == 10) return 1;
     u32 p = *(const u32 *)(m + 0xB7794); return (p >> 21) == 0x400 && m[(p & 0x1FFFFF) + 48] == 25 ? 2 : 0;
 }
-/* F6 = save. The game saves only through its own pause menu, so F6 walks through it: pause, SAVE GAME and then either
+/* F6 or K = save (on a Mac F6 needs Fn). The game saves only through its own pause menu, so this walks through it: pause, SAVE GAME and then either
    "create file: YES" or "first slot, overwrite: YES"; the player's keys wait meanwhile. Times are in frames of the game. */
 #define GAME(rva) ((u8 *)GetModuleHandleA(0) + (rva))
 static u32 frame_no(void) { return **(u32 *volatile *)GAME(0x83FC70); }
@@ -89,8 +90,8 @@ __declspec(dllexport) int my_PollEvent(void *ev) {
 __declspec(dllexport) const u8 *my_GetKeyboardState(int *num) {
     static u8 k[512]; const u8 *r = real_GetKeyboardState(num); TEST_KEYS u32 now = SDL_GetTicks(), dt = now - last; last = now;
     for (int i = 0; i < 512; i++) k[i] = r[i];
-    if (quick_save(k, r[63])) return k;
-    k[W] |= r[UP]; k[A] |= r[LEFT]; k[S] |= r[DOWN]; k[D] |= r[RIGHT]; k[SPACE] |= r[X];
+    if (quick_save(k, r[63] | r[K])) return k;
+    k[W] |= r[UP]; k[A] |= r[LEFT]; k[S] |= r[DOWN]; k[D] |= r[RIGHT]; k[SPACE] |= r[X]; k[Q] |= r[LSHIFT] | r[RSHIFT];
     int what = doing();
     if (swim && what == 1) { u8 t = k[W]; k[W] = k[S]; k[S] = t; }
     void *w = SDL_GetKeyboardFocus();
@@ -119,5 +120,43 @@ static void open_log(void) {
     DWORD n = GetModuleFileNameW(0, p, MAX_PATH); while (n && p[n - 1] != '\\') n--; lstrcpyW(p + n, L"muppet-log.txt");
     WCHAR q[MAX_PATH + 32]; lstrcpyW(q, p); lstrcpyW(q + n, L"muppet-log-old.txt"); MoveFileExW(p, q, MOVEFILE_REPLACE_EXISTING); /* the run before this one */
     if (open && buf && iob) { void *f = open(p, L"w", iob() + 2 * 48); if (f) buf(f, 0, 4, 0); } /* 48 = size of FILE, 4 = unbuffered */
+}
+/* Sound in Wine on a Mac. SDL's own output takes about 2 percent less than the game makes there; the port throws the rest
+   away piece by piece, which crackles. So the sound goes out through waveOut, in step with the clock. On Windows SDL plays it. */
+typedef struct { int freq; u16 format; u8 channels, silence; u16 samples, padding; u32 size; void (*callback)(void *, u8 *, int); void *userdata; } Spec;
+IMP(u32, real_OpenAudioDevice, (const char *, int, const Spec *, Spec *, int));
+static void (*game_sound)(void *, u8 *, int); static void *game_data;
+static void fill(short *o, int n) {
+    static short q[4096 * 2]; static int have; static double t0, taken, pos, late; static LONGLONG hz; LARGE_INTEGER c;
+    if (!hz) { QueryPerformanceFrequency(&c); hz = c.QuadPart; }
+    QueryPerformanceCounter(&c); double t = (double)c.QuadPart / hz, r = 1;
+    if (taken < 11025) t0 = t - taken / 44100; /* the first buffers are filled at once */
+    else { double e = (t - t0) - taken / 44100; if (e > 0.5 || e < -0.5) t0 += e; else late += (e - late) / 64; r += late / 16; if (r > 1.003) r = 1.003; if (r < 0.997) r = 0.997; }
+    for (int i = 0; i < n; i++) {
+        int p = (int)pos; while (p + 1 >= have) { game_sound(game_data, (u8 *)(q + have * 2), 128 * 4); have += 128; }
+        double f = pos - p; for (int j = 0; j < 2; j++) o[2 * i + j] = (short)(q[2 * p + j] * (1 - f) + q[2 * p + 2 + j] * f); pos += r;
+    }
+    int p = (int)pos; taken += p; have -= p; pos -= p; for (int i = 0; i < have * 2; i++) q[i] = q[i + p * 2];
+}
+enum { BUFFERS = 5, FRAMES = 1024 };
+static HWAVEOUT wave; static HANDLE played;
+static DWORD WINAPI sound(void *a) {
+    static short d[BUFFERS][FRAMES * 2]; static WAVEHDR h[BUFFERS]; SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
+    for (int i = 0; i < BUFFERS; i++) { h[i].lpData = (char *)d[i]; h[i].dwBufferLength = sizeof d[i]; waveOutPrepareHeader(wave, &h[i], sizeof h[i]); h[i].dwFlags |= WHDR_DONE; }
+    for (int i = 0;; i = (i + 1) % BUFFERS) {
+        while (!(*(volatile DWORD *)&h[i].dwFlags & WHDR_DONE)) WaitForSingleObject(played, 50);
+        fill(d[i], FRAMES); h[i].dwFlags &= ~WHDR_DONE; if (waveOutWrite(wave, &h[i], sizeof h[i])) { h[i].dwFlags |= WHDR_DONE; Sleep(20); }
+    }
+}
+__declspec(dllexport) u32 my_OpenAudioDevice(const char *name, int capture, const Spec *want, Spec *got, int changes) {
+    WAVEFORMATEX f = { WAVE_FORMAT_PCM, 2, 44100, 44100 * 4, 4, 16, 0 };
+    if (!wave && !capture && want->callback && want->freq == 44100 && want->format == 0x8010 && want->channels == 2 && GetProcAddress(GetModuleHandleA("ntdll.dll"), "wine_get_version")) {
+        played = CreateEventA(0, 0, 0, 0);
+        if (!waveOutOpen(&wave, WAVE_MAPPER, &f, (DWORD_PTR)played, 0, CALLBACK_EVENT)) {
+            game_sound = want->callback; game_data = want->userdata; if (got) *got = *want; CreateThread(0, 0, sound, 0, 0, 0); return 2;
+        }
+        wave = 0;
+    }
+    return real_OpenAudioDevice(name, capture, want, got, changes);
 }
 BOOL WINAPI DllMain(HINSTANCE h, DWORD w, void *p) { if (w == DLL_PROCESS_ATTACH) open_log(); return TRUE; }

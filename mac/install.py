@@ -101,7 +101,7 @@ def main():
     (app / 'Resources').mkdir(exist_ok=True)
     shutil.copy(HERE / 'icon.icns', app / 'Resources')
     (app / 'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleExecutable='run', CFBundleIconFile='icon', CFBundlePackageType='APPL',
-        CFBundleIdentifier='local.muppet-monster-adventure-hd', CFBundleName='Muppet Monster Adventure HD', CFBundleShortVersionString='1.0')))
+        CFBundleIdentifier='local.muppet-monster-adventure-hd', CFBundleName='Muppet Monster Adventure HD', CFBundleShortVersionString='1.1')))
     (app / 'MacOS/run').write_text('#!/bin/bash\nexec bash "$(dirname "$0")/../../../run.sh"\n')
     (app / 'MacOS/run').chmod(0o755)
     (o.to / 'unfinished').rename(o.to / 'installed')

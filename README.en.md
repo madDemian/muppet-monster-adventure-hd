@@ -8,7 +8,7 @@ Muppet Monster Adventure (PlayStation, 2000) as a program for Windows and Apple 
 
 The game is not included: you need an image of **your own disc**. The port itself was made by [darkuni](https://github.com/darkuni/muppet-monster-adventure-recomp); this project goes on top of its version 0.1.
 
-This project adds two picture modes (Enhanced and Max), mouse control, W A S D and arrow keys, saving with **F6**, a choice of W and S under water, a log with the cause of a crash, and an installer for the Mac.
+This project adds two picture modes (Enhanced and Max), mouse control, W A S D and arrow keys, saving with **K** or **F6**, a sound output for Macs that does not crackle, a choice of W and S under water, a log with the cause of a crash, and an installer for the Mac.
 
 ## An image of your disc
 
@@ -40,6 +40,8 @@ You need the American version, **SLUS-01238** (the number is on the disc).
 
 Windows may warn that the file has no paid signature: *More info*, *Run anyway*. You can also [build it yourself](#build). Your earlier settings of the port are kept in `muppetmonster-before.ini`.
 
+**Update from 1.0:** run the new `Muppet-Patch.exe` and choose the same folder.
+
 **Undo:** delete `muppetmonster.exe`, `SDL2.dll` and `mouse.ini`, then rename `muppetmonster-original.exe` to `muppetmonster.exe` and `SDL2real.dll` to `SDL2.dll`.
 
 ## Install on a Mac
@@ -55,6 +57,11 @@ Apple silicon (M1 or later), about 2.5 GB while installing. Tested on an M3 with
 
 The installer downloads the port and [Mach9](https://github.com/athei/mach9) from their own pages, checks their SHA-256, imports the disc and adds the patch. The image is only read. An `assets.dat` made by the port works in place of the `.cue`.
 
+**Update from 1.0:** close the game, download this project again and run this in its folder; the saves and settings stay:
+```bash
+python3 patch.py ~/Games/"Muppet Monster Adventure HD"/game
+```
+
 **Remove:** move the folder to the Trash. Your saves are in `game/memcard1.mcd`.
 
 ## Controls
@@ -67,11 +74,11 @@ The installer downloads the port and [Mach9](https://github.com/athei/mach9) fro
 | right button, E | spin attack |
 | wheel press, R | triangle, back in menus |
 | Space, X | jump, confirm in menus |
-| Q | dash |
+| Shift, Q | dash |
 | C and V | camera |
 | Tab, M | score, list of levels |
 | Enter | pause |
-| **F6** | **save** |
+| **K, F6** | **save** |
 | F1, Esc | settings, frees the pointer |
 | F5 held | fast-forward |
 | F11 | window or full screen |
@@ -82,7 +89,7 @@ Gamepads work by themselves. **Swimming:** R dives (you need the swamp monster's
 
 ## Saving
 
-**The game does not save by itself.** Press **F6** while playing: for about 15 seconds the game walks through its own menu and your keys wait. It writes to the **first slot, over** the earlier save. By hand: Enter, *SAVE GAME*, *YES*. To go on later choose *LOAD GAME* in the main menu. The saves are in `memcard1.mcd`.
+**The game does not save by itself.** Press **K** or **F6** (Fn+F6 on a Mac) while playing: for about 15 seconds the game walks through its own menu and your keys wait. It writes to the **first slot, over** the earlier save. By hand: Enter, *SAVE GAME*, *YES*. To go on later choose *LOAD GAME* in the main menu. The saves are in `memcard1.mcd`.
 
 ## Picture
 
@@ -95,13 +102,14 @@ F1, *Screen filter*: *Off*, *Enhanced* or *Max*. The patch sets 6x and Max. On i
 | The window flashes and closes | the path to the folder has letters outside the Latin alphabet |
 | Slow | *Screen filter* Off, *Resolution* 3x |
 | The mouse does not turn the camera | click in the window or press W |
+| Windows offers Sticky Keys after many presses of Shift | decline and dash with Q |
 | Crash | open an Issue with `muppet-log.txt` and `muppet-log-old.txt`; look through them first, a path can hold your name |
 
 ## Tested and not tested
 
-**Tested:** F6 (first save, over an earlier one, loading) in the hub and on the second level, on a Mac; on a Windows laptop, saving with F6 and through the game's menu, and the way to the second level; mouse, keys and the way between the first levels, on a Mac; the patch installer in Wine (install, repeat, foreign version, empty folder); the Mac installer from an `assets.dat`, up to the opening logos.
+**Tested:** F6 (first save, over an earlier one, loading) in the hub and on the second level, on a Mac; on a Windows laptop, saving with F6 and through the game's menu, and the way to the second level; mouse, keys (K and Shift too) and the way between the first levels, on a Mac; the sound on a Mac (no break in half a minute of a silent measurement, less crackle by ear); the patch installer in Wine (install, repeat, foreign version, empty folder); the Mac installer from an `assets.dat`, up to the opening logos.
 
-**Not tested:** the whole game; `Muppet-Patch.exe` on real Windows (the game with the same changes did start there); importing a `.cue` through the Mac installer (the import itself worked when started by hand); the commands for reading a disc on a Mac.
+**Not tested:** the whole game; version 1.1 on real Windows, where the sound still goes through SDL; `Muppet-Patch.exe` on real Windows (the game with the same changes did start there); importing a `.cue` through the Mac installer (the import itself worked when started by hand); the commands for reading a disc on a Mac.
 
 **Known:** on one Windows laptop with integrated AMD graphics the game crashed on the way to the second level. Later the second level opened on the same laptop, but the cause is not known, and the crash could not be repeated on a Mac. Save before you leave a level.
 
