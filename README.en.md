@@ -99,11 +99,11 @@ F1, *Screen filter*: *Off*, *Enhanced* or *Max*. The patch sets 6x and Max. On i
 
 ## Tested and not tested
 
-**Tested:** F6 (first save, over an earlier one, loading) in the hub and on the second level, on a Mac; mouse, keys and the way between the first levels, on a Mac; the patch installer in Wine (install, repeat, foreign version, empty folder); the Mac installer from an `assets.dat`, up to the opening logos.
+**Tested:** F6 (first save, over an earlier one, loading) in the hub and on the second level, on a Mac; on a Windows laptop, saving with F6 and through the game's menu, and the way to the second level; mouse, keys and the way between the first levels, on a Mac; the patch installer in Wine (install, repeat, foreign version, empty folder); the Mac installer from an `assets.dat`, up to the opening logos.
 
 **Not tested:** the whole game; `Muppet-Patch.exe` on real Windows (the game with the same changes did start there); importing a `.cue` through the Mac installer (the import itself worked when started by hand); the commands for reading a disc on a Mac.
 
-**Known:** on one Windows laptop with integrated AMD graphics the game crashed on the way to the second level. The cause is not known and it did not happen again on a Mac. Save before you leave a level.
+**Known:** on one Windows laptop with integrated AMD graphics the game crashed on the way to the second level. Later the second level opened on the same laptop, but the cause is not known, and the crash could not be repeated on a Mac. Save before you leave a level.
 
 ## Build
 
