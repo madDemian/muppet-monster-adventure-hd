@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+dist/
+*.exe
+*.dll
+*.log
+*.zip
+*.xz
+!bin/SDL2.dll
