@@ -1,6 +1,6 @@
 # Muppet Monster Adventure HD
 
-**[Русский](README.md)**
+**[Русский](README.md)** · [Changelog](CHANGELOG.md)
 
 Muppet Monster Adventure (PlayStation, 2000) as a program for Windows and Apple silicon Macs: high resolution, wide screen, picture effects, mouse control and saving with one key.
 
