@@ -96,6 +96,12 @@ def main():
             sys.exit(f'The disc was not imported: see {log}')
         shutil.rmtree(temp)
     patch.main(game)
+    ini = game / 'muppetmonster.ini'  # 6x and Max are too much for the graphics of a plain M3
+    text = ini.read_text('utf8')
+    for key, value in (('resolution_scale', 4), ('crt', 1)):
+        text, n = re.subn(rf'(?m)^{key} = \d+', f'{key} = {value}', text)
+        assert n == 1, key
+    ini.write_text(text, 'utf8')
     app = o.to / 'Muppet Monster Adventure HD.app/Contents'
     (app / 'MacOS').mkdir(parents=True, exist_ok=True)
     (app / 'Resources').mkdir(exist_ok=True)

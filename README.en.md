@@ -93,7 +93,7 @@ Gamepads work by themselves. **Swimming:** R dives (you need the swamp monster's
 
 ## Picture
 
-F1, *Screen filter*: *Off*, *Enhanced* or *Max*. The patch sets 6x and Max. On integrated graphics begin with *Off* and *Resolution* 3x.
+F1, *Screen filter*: *Off*, *Enhanced* or *Max*. On Windows the patch sets 6x and Max, on a Mac the installer sets 4x and Enhanced. On integrated graphics begin with *Off* and *Resolution* 3x.
 
 ## Problems
 
@@ -101,6 +101,7 @@ F1, *Screen filter*: *Off*, *Enhanced* or *Max*. The patch sets 6x and Max. On i
 |---|---|
 | The window flashes and closes | the path to the folder has letters outside the Latin alphabet |
 | Slow | *Screen filter* Off, *Resolution* 3x |
+| Textures on the ground flicker and jump | press F1 and turn *Precise geometry* off. On a Mac with 4x and Enhanced the flicker was almost gone to the eye, but it still happens now and then: the port draws the ground that way. Measured in one place of the game, the sharpest jumps fell by about 10 percent. Edges may wobble |
 | The mouse does not turn the camera | click in the window or press W |
 | Windows offers Sticky Keys after many presses of Shift | decline and dash with Q |
 | Crash | open an Issue with `muppet-log.txt` and `muppet-log-old.txt`; look through them first, a path can hold your name |
